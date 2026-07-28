@@ -9,7 +9,8 @@ first says *what* to verify with, the second says *whom* to route to once you ca
 > ablation **every** persona variant emitted the **same** hallucinated false positive
 > no matter how elaborate its backstory — while a deterministic `mypy` oracle caught
 > the real break. This cuts straight against the LLM-as-judge / agent-debate direction
-> the industry is currently pointed in. **Already confirmed at k=25.**
+> the industry is currently pointed in. **Confirmed by a placebo-controlled ablation
+> across two saturating fixtures.**
 
 > **Finding 2 — Capability is not monotonic.** Handed mechanical work, an *over-capable*
 > model is measurably *worse* — and a second review pass does not buy the correctness
@@ -20,7 +21,7 @@ first says *what* to verify with, the second says *whom* to route to once you ca
 
 ---
 
-## Finding 1 — gate on a fact, not an opinion (k=25, confirmed)
+## Finding 1 — gate on a fact, not an opinion (placebo-controlled, confirmed)
 
 This is the result that already survived scale, and the one that goes hardest against
 the grain. The industry is racing toward LLM-as-reviewer, agent debate, and
