@@ -1,10 +1,62 @@
 # capability-isnt-free
 
-> **Capability is not monotonic. Handed mechanical work, an *over-capable* model is
-> measurably *worse* — and a second review pass does not buy the correctness back.
-> So capability isn't free: you pay for it in errors, not just dollars. Route each
-> task to the cheapest hands that clear a deterministic gate — and decide *which*
-> hands by verified accounting, never by token price.**
+**Two findings from the same eval, each cutting against a current industry trend, each
+scored only where a deterministic oracle exists.** They reinforce each other — the
+first says *what* to verify with, the second says *whom* to route to once you can.
+
+> **Finding 1 — Gate on a fact, not an opinion.** A reviewer *persona* produces an
+> opinion; a typecheck / test / build produces a *fact*. In a placebo-controlled
+> ablation **every** persona variant emitted the **same** hallucinated false positive
+> no matter how elaborate its backstory — while a deterministic `mypy` oracle caught
+> the real break. This cuts straight against the LLM-as-judge / agent-debate direction
+> the industry is currently pointed in. **Already confirmed at k=25.**
+
+> **Finding 2 — Capability is not monotonic.** Handed mechanical work, an *over-capable*
+> model is measurably *worse* — and a second review pass does not buy the correctness
+> back. So capability isn't free: you pay for it in errors, not just dollars. Route
+> each task to the cheapest hands that clear the gate from Finding 1 — and decide
+> *which* hands by verified accounting, never by token price. **Claim under test at k
+> (§2); currently rests on one fixture — see the status box below.**
+
+---
+
+## Finding 1 — gate on a fact, not an opinion (k=25, confirmed)
+
+This is the result that already survived scale, and the one that goes hardest against
+the grain. The industry is racing toward LLM-as-reviewer, agent debate, and
+ever-richer evaluator personas. We ran the placebo-controlled ablation and it does not
+hold up.
+
+**Every** reviewer-persona variant emitted the **same hallucinated false positive**
+("`hmac.new` doesn't exist" — it does), no matter how elaborate its backstory; an
+*irrelevant* (performance-engineer) backstory scored as well on security bugs as the
+expert security backstory. A persona produced an *opinion*; a deterministic `mypy`
+oracle produced the *fact* that caught the real integration break.
+
+> **A reviewer persona produces an _opinion_. A typecheck / test / build produces a
+> _fact_. Gate on the fact.**
+
+This is the most transferable result in the study, it stands on its own, and it is
+also *why Finding 2's routing accounting can be trusted* — you can only "route by
+verified accounting" if the verification is a real exit code, not a model's say-so:
+[docs/the-deterministic-check.md](docs/the-deterministic-check.md).
+
+Two further ideas earned their place beside it:
+
+- **Forward finalized state, don't let downstream agents guess** — the Change
+  Dependency Graph (CDG). In a controlled test, dependency-ordered forwarding of an
+  upstream agent's *actual* finalized output was the entire difference between
+  **0/3 and 3/3** on integration correctness — but *only* once a task outgrows one
+  context window; below that line it is pure overhead.
+
+- **Isolate context via subagents**, and **use a single agent until the task outgrows
+  one window.** Below that measured crossover a plain monolith was both the cheapest
+  *and* a fully-correct configuration in our eval — coordination is a tax you pay only
+  when you must.
+
+---
+
+## Finding 2 — capability isn't free (the routing claim)
 
 Most routing advice is a price list: cheap model for easy work, expensive model for
 hard work, pick by cost. We tested that against hidden answer keys and it broke in
@@ -34,50 +86,14 @@ Swarm Control, with the decisive cells confirmed at **k=25** under a pre-registe
 protocol. Interactive charts, every losing run shown:
 **[boord-its.com/skills](https://boord-its.com/skills)**.
 
-> **Status of the lead (read this).** The 17/39 headline currently rests on **one
-> fixture**. It is promoted to the lead as the *claim under test*; the crossed
+> **Status of Finding 2 (read this).** The 17/39 headline currently rests on **one
+> fixture**. It is promoted to a co-lead as the *claim under test*; the crossed
 > routing table (§2) that powers it to **k** is the load-bearing new measurement, and
-> this study does not publish the lead above that data. Everything else below is
-> already **confirmed at k=25** under a protocol registered before spend (~150 graded
-> runs, bootstrap CIs, Mann–Whitney) — including a pre-registered *dethronement
-> trigger* that removed our own small-sample "perfect" champion when it failed to
-> survive scale. Exploratory and secondary cells remain **n=1–3** and are labeled
-> where they appear.
-
----
-
-## Why the gate has to be deterministic (the supporting result)
-
-Routing "by verified accounting" only means something if the verification is *real*.
-Ours is a deterministic check with an exit code — a typecheck, a test, a build — and
-we can show why it can't be an LLM instead.
-
-In a placebo-controlled ablation, **every** reviewer-persona variant emitted the
-**same hallucinated false positive** ("`hmac.new` doesn't exist" — it does), no matter
-how elaborate its backstory; an *irrelevant* backstory scored as well as the expert
-one. A persona produced an *opinion*; a `mypy` oracle produced the *fact* that caught
-the real integration break.
-
-> **A reviewer persona produces an _opinion_. A typecheck / test / build produces a
-> _fact_. Gate on the fact.**
-
-This is why the routing accounting is gated on an exit code and not on a model's
-say-so — the most transferable result in the study, and the reason the headline's
-accounting can be trusted at all:
-[docs/the-deterministic-check.md](docs/the-deterministic-check.md).
-
-Two more ideas earned their place under it:
-
-- **Forward finalized state, don't let downstream agents guess** — the Change
-  Dependency Graph (CDG). In a controlled test, dependency-ordered forwarding of an
-  upstream agent's *actual* finalized output was the entire difference between
-  **0/3 and 3/3** on integration correctness — but *only* once a task outgrows one
-  context window; below that line it is pure overhead.
-
-- **Isolate context via subagents**, and **use a single agent until the task outgrows
-  one window.** Below that measured crossover a plain monolith was both the cheapest
-  *and* a fully-correct configuration in our eval — coordination is a tax you pay only
-  when you must.
+> this study does not publish it above that data. Everything else below is already
+> **confirmed at k=25** under a protocol registered before spend (~150 graded runs,
+> bootstrap CIs, Mann–Whitney) — including a pre-registered *dethronement trigger* that
+> removed our own small-sample "perfect" champion when it failed to survive scale.
+> Exploratory and secondary cells remain **n=1–3** and are labeled where they appear.
 
 ---
 
