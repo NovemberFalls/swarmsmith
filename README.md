@@ -1,26 +1,31 @@
-# skills-bench
+# capability-isnt-free
 
-> **An open benchmark for AI agent skills — scored *only* where a deterministic
-> oracle exists.** The first track is multi-agent software orchestration, and its
-> headline result is a published null result against our own founding hypothesis.
+> **Capability is not monotonic. Handed mechanical work, an *over-capable* model is
+> measurably *worse* — and a second review pass does not buy the correctness back.
+> So capability isn't free: you pay for it in errors, not just dollars. Route each
+> task to the cheapest hands that clear a deterministic gate — and decide *which*
+> hands by verified accounting, never by token price.**
 
-We built an elaborate multi-agent orchestration system — rich personas, a battery
-of mandatory review gates, a director hierarchy — and then did the thing frameworks
-usually skip: we tested our own assumptions against hidden answer keys. **Most of
-them did not survive.**
+Most routing advice is a price list: cheap model for easy work, expensive model for
+hard work, pick by cost. We tested that against hidden answer keys and it broke in
+**both** directions. A frontier model, pointed at trap-dense mechanical edits,
+**dropped 17 of 39 find-and-replace nodes** that a cheaper, properly-briefed
+configuration got right. And the naive inverse — "it's mechanical, route it cheap" —
+fails wherever the brain hasn't *lowered* the task to pure application: a local 30B
+scored **0/12** interpreting trap-dense migrations, then **5/5** applying a faithful
+diff of the same edits. Same model. The difference was entirely how completely the
+task had been specified before it arrived.
 
-The one that did is the one worth quoting:
+That is the whole thesis, and it is deliberately **falsifiable by two measured
+numbers** — we publish it whichever way they land:
 
-> **A reviewer persona produces an _opinion_. A typecheck / test / build produces a
-> _fact_. Gate on the fact.**
-
-That cuts against where most of the industry is currently pointed — toward
-LLM-as-reviewer, agent debate, and ever-richer evaluator personas. In our
-placebo-controlled ablation, *every* persona variant emitted the **same
-hallucinated false positive** ("`hmac.new` doesn't exist" — it does), no matter how
-elaborate its backstory. The deterministic `mypy` oracle is what caught the *real*
-integration break. A persona is theater; a typecheck is a fact — and the finding
-generalizes well past coding agents.
+1. **Retry break-even, per task class.** If (cheap-hands failure-rate × retry-cost)
+   exceeds frontier-first cost, routing cheap is *false* for that class. Won
+   per-cell, not by assertion — the crossed routing table (§2).
+2. **The interpretation→application floor.** "Any decent model can do it" holds
+   *only* where the spec lowered the task to application. Where the brain can't fully
+   spec it, cheap hands fail. That boundary is the honest limit of the claim, not a
+   caveat we hide.
 
 **Read the study: [FINDINGS.md](FINDINGS.md) — _One Skill to Run a Swarm_.** ~400
 graded runs (257 API-lane + 141 local-hardware), eight generations of one
@@ -29,38 +34,50 @@ Swarm Control, with the decisive cells confirmed at **k=25** under a pre-registe
 protocol. Interactive charts, every losing run shown:
 **[boord-its.com/skills](https://boord-its.com/skills)**.
 
-> **On sample size (read this).** The load-bearing claims are **confirmed at k=25**
-> under a protocol registered before spend (~150 graded runs, bootstrap CIs,
-> Mann–Whitney) — including a pre-registered *dethronement trigger* that removed our
-> own small-sample "perfect" champion when it failed to survive scale. Exploratory
-> and secondary cells remain **n=1–3** and are labeled where they appear. Read the
-> powered medians as measured; read the n=1–3 rows as directional.
+> **Status of the lead (read this).** The 17/39 headline currently rests on **one
+> fixture**. It is promoted to the lead as the *claim under test*; the crossed
+> routing table (§2) that powers it to **k** is the load-bearing new measurement, and
+> this study does not publish the lead above that data. Everything else below is
+> already **confirmed at k=25** under a protocol registered before spend (~150 graded
+> runs, bootstrap CIs, Mann–Whitney) — including a pre-registered *dethronement
+> trigger* that removed our own small-sample "perfect" champion when it failed to
+> survive scale. Exploratory and secondary cells remain **n=1–3** and are labeled
+> where they appear.
 
 ---
 
-## What survived the evidence
+## Why the gate has to be deterministic (the supporting result)
 
-Three ideas earned their place. Only these. In order of how far they transfer:
+Routing "by verified accounting" only means something if the verification is *real*.
+Ours is a deterministic check with an exit code — a typecheck, a test, a build — and
+we can show why it can't be an LLM instead.
 
-1. **Gate on a fact, not an opinion.** One deterministic check with an exit code — a
-   typecheck, test suite, or build — is the only verification gate the evidence
-   supports. LLM "review" gates hallucinated identically across every persona we
-   tried and gated nothing real. This is the most transferable result in the study
-   and it stands alone: [docs/the-deterministic-check.md](docs/the-deterministic-check.md).
+In a placebo-controlled ablation, **every** reviewer-persona variant emitted the
+**same hallucinated false positive** ("`hmac.new` doesn't exist" — it does), no matter
+how elaborate its backstory; an *irrelevant* backstory scored as well as the expert
+one. A persona produced an *opinion*; a `mypy` oracle produced the *fact* that caught
+the real integration break.
 
-2. **Forward finalized state, don't let downstream agents guess** — the Change
-   Dependency Graph (CDG). In a controlled test, dependency-ordered forwarding of an
-   upstream agent's *actual* finalized output was the entire difference between
-   **0/3 and 3/3** on integration correctness. It pays for itself *only* once a task
-   is too big for one context window; below that line it is pure overhead.
+> **A reviewer persona produces an _opinion_. A typecheck / test / build produces a
+> _fact_. Gate on the fact.**
 
-3. **Isolate context via subagents.** Each specialist explores in its own window and
-   returns a short report, so the coordinator stays lean enough to run a large task
-   without compaction. This is just using subagents as intended.
+This is why the routing accounting is gated on an exit code and not on a model's
+say-so — the most transferable result in the study, and the reason the headline's
+accounting can be trusted at all:
+[docs/the-deterministic-check.md](docs/the-deterministic-check.md).
 
-Plus one rule that governs all of it: **use a single agent until the task outgrows
-one context window.** Below that measured crossover, coordination is overhead, and a
-plain monolith was both the cheapest *and* a fully correct configuration in our eval.
+Two more ideas earned their place under it:
+
+- **Forward finalized state, don't let downstream agents guess** — the Change
+  Dependency Graph (CDG). In a controlled test, dependency-ordered forwarding of an
+  upstream agent's *actual* finalized output was the entire difference between
+  **0/3 and 3/3** on integration correctness — but *only* once a task outgrows one
+  context window; below that line it is pure overhead.
+
+- **Isolate context via subagents**, and **use a single agent until the task outgrows
+  one window.** Below that measured crossover a plain monolith was both the cheapest
+  *and* a fully-correct configuration in our eval — coordination is a tax you pay only
+  when you must.
 
 ---
 
@@ -141,39 +158,6 @@ over-build.** That is the whole product.
 
 ---
 
-## Field use — what this framework built
-
-This isn't only a benchmark. The orchestration model here is the toolchain one
-engineer used to ship a portfolio of production systems — measured from `git`
-history (**active-days** = distinct calendar days with at least one commit, the
-honest hands-on-keyboard proxy), not estimated.
-
-**The headline is concurrency, not any single system:** at the 2026 spring–summer
-peak, **6–8 production systems were live in the same week**, sustained across ~5
-months, solo — each reaching working state in a few dozen active build-days, in
-parallel rather than in series. These aren't ten unrelated repos; they're a
-**system-of-systems**, and this orchestration harness is the factory the rest were
-built with. That is the strongest evidence the model works: it is load-bearing in
-production, not just on fixtures.
-
-A sample of what shipped on it — build facts only, git-measured:
-
-| System | What it is | Active days | Signal |
-|---|---|---:|---|
-| **[claude-cockpit](https://github.com/NovemberFalls/claude-cockpit)** | Multi-session Claude Code manager | 36 | 545 automated tests, CI on every push (public, AGPL) |
-| **[Branchive](https://branchive.io)** | Hosted VCS for Unreal teams | 22 | 57-tool MCP behind OAuth 2.1, auth-on in production |
-| **[BITSM](https://bitsm.io)** | Multi-tenant AI-native ITSM | 40 | 3-tier agentic triage (Haiku → Sonnet → human), 10k-doc RAG |
-| **[Klikor](https://klikor.io)** | Macro-pad platform | 57 | 62 licenses in the field |
-| **ops-mcp** | Autonomous infra incident triage | 19 | 19-tool MCP, 6-level escalation |
-| **[Order](https://project-order.com)** | Rust/Axum platform (the spine) | 73 | 795 commits, sustained multi-month backbone |
-| **Propulsen** | Bespoke deal-management platform | 25 | live, deployed, under maintenance |
-| **[Bits News](https://boord-its.com/news)** | Local-inference voice-AI pipeline | — | working, scheduled system in a ~12-hour build |
-
-*LOC is omitted on purpose — it's a coarse, partly-scaffolded proxy, not an
-achievement. The trustworthy signals are active-days, tests/CI, and real adoption.*
-
----
-
 ## Method & reproducibility
 
 Every claim in this study is scored by a **hidden answer key** — a grading script the
@@ -222,9 +206,8 @@ If we extend the work, we extend this section with it.
 
 ## Scope — what gets a leaderboard, and what doesn't
 
-skills-bench is organized as **domain tracks**, but it holds itself to the same rule
-it found for orchestration: **we only publish a leaderboard where a deterministic
-oracle exists.** A track earns a scoreboard when "correct" has an exit code — a
+This study holds itself to the same rule it found for orchestration: **we only
+publish a leaderboard where a deterministic oracle exists.** A track earns a scoreboard when "correct" has an exit code — a
 typecheck, a test, a known number — not a reviewer's opinion.
 
 | Track | Oracle | Status |
